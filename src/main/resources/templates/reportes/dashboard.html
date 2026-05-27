@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generador de Reportes - Nómina</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        :root { --verde: #16A34A; --azul: #1A2E40; --nom: #3b82f6; }
+        body { font-family: 'Poppins', sans-serif; background: #f0f4f8; }
+        
+        nav { background: var(--azul); display: flex; align-items: center; justify-content: space-between; padding: 0 2rem; height: 66px; box-shadow: 0 2px 8px rgba(0,0,0,.3); }
+        .nav-logo { font-size: 1.4rem; font-weight: 800; color: white; text-decoration: none; }
+        .badge-rol { background: rgba(59,130,246,.3); color: #93c5fd; border: 1px solid rgba(59,130,246,.4); font-size: .72rem; font-weight: 700; padding: .2rem .65rem; border-radius: 20px; text-transform: uppercase; }
+        .btn-logout { color: white; background: rgba(255,255,255,.15); border: 1px solid rgba(255,255,255,.3); padding: .4rem 1rem; border-radius: 6px; text-decoration: none; font-size: .85rem; font-weight: 500; }
+        
+        .layout { display: flex; min-height: calc(100vh - 66px); }
+        aside { width: 230px; background: white; box-shadow: 2px 0 8px rgba(0,0,0,.06); padding: 1.5rem 0; flex-shrink: 0; }
+        .sidebar-section { padding: .5rem 1.6rem; font-size: .72rem; font-weight: 700; text-transform: uppercase; color: #9ca3af; letter-spacing: .06em; margin-top: .5rem; }
+        .sidebar-menu { list-style: none; }
+        .sidebar-menu li a { display: flex; align-items: center; gap: .8rem; padding: .75rem 1.6rem; color: #4b5563; text-decoration: none; font-size: .9rem; font-weight: 500; border-left: 3px solid transparent; transition: background .2s; }
+        .sidebar-menu li a:hover, .sidebar-menu li a.active { background: #eff6ff; color: var(--nom); border-left-color: var(--nom); }
+        
+        main { flex: 1; padding: 2rem; overflow-y: auto; }
+        
+        /* Alert */
+        .alert { padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem; }
+        .alert-error { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+        .alert-success { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
+        
+        /* Header */
+        .page-header { margin-bottom: 2rem; }
+        .page-header h1 { font-size: 1.8rem; color: var(--azul); margin-bottom: .5rem; }
+        .page-header p { color: #6b7280; }
+        
+        /* Card container */
+        .reportes-container { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
+        
+        /* Tarjeta de reporte */
+        .reporte-card { background: white; border-radius: 14px; padding: 2rem; box-shadow: 0 2px 10px rgba(0,0,0,.07); }
+        .reporte-card h2 { font-size: 1.2rem; color: var(--azul); margin-bottom: 1rem; display: flex; align-items: center; gap: .5rem; }
+        .reporte-card .icon { font-size: 1.5rem; }
+        .reporte-card p { color: #6b7280; font-size: .9rem; margin-bottom: 1.5rem; line-height: 1.5; }
+        
+        /* Formulario */
+        .form-group { margin-bottom: 1.2rem; }
+        .form-group label { display: block; font-size: .85rem; font-weight: 600; color: #374151; margin-bottom: .4rem; }
+        .form-group input,
+        .form-group select { width: 100%; padding: .65rem .9rem; border: 1.5px solid #d1d5db; border-radius: 9px; font-family: 'Poppins', sans-serif; font-size: .9rem; }
+        .form-group input:focus,
+        .form-group select:focus { outline: none; border-color: var(--nom); box-shadow: 0 0 0 3px rgba(59,130,246,.1); }
+        
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+        
+        .btn-generar { background: var(--nom); color: white; border: none; padding: .8rem 1.5rem; border-radius: 9px; font-family: 'Poppins', sans-serif; font-size: .9rem; font-weight: 700; cursor: pointer; width: 100%; transition: background .2s; }
+        .btn-generar:hover { background: #2563eb; }
+        
+        /* Info boxes */
+        .info-box { background: #f0f9ff; border-left: 4px solid var(--nom); padding: 1rem; border-radius: 8px; margin-bottom: 1rem; }
+        .info-box strong { color: var(--azul); }
+        
+        @media (max-width: 768px) {
+            .reportes-container { grid-template-columns: 1fr; }
+            .form-row { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav>
+        <a href="/" class="nav-logo">Nominet</a>
+        <div style="display: flex; align-items: center; gap: 1.5rem;">
+            <span class="badge-rol" th:text="${rol != null ? rol : 'USUARIO'}"></span>
+            <a href="/logout" class="btn-logout">Cerrar sesión</a>
+        </div>
+    </nav>
+
+    <!-- Layout principal -->
+    <div class="layout">
+        <!-- Sidebar -->
+        <aside>
+            <div class="sidebar-section">Menú</div>
+            <ul class="sidebar-menu">
+                <li><a href="/nomina/dashboard">📊 Dashboard</a></li>
+                <li><a href="/nomina/empleados">👥 Empleados</a></li>
+                <li><a href="/nomina/contratos">📄 Contratos</a></li>
+                <li><a href="/nomina/horas-extras">⏱️ Horas Extras</a></li>
+                <li><a href="/reportes" class="active">📈 Reportes</a></li>
+            </ul>
+        </aside>
+
+        <!-- Contenido principal -->
+        <main>
+            <!-- Header -->
+            <div class="page-header">
+                <h1>📈 Generador de Reportes</h1>
+                <p>Genera reportes de pagos, horas extras y deducciones para validar información</p>
+            </div>
+
+            <!-- Alertas -->
+            <div th:if="${error}" class="alert alert-error">
+                <strong>Error:</strong> <span th:text="${error}"></span>
+            </div>
+            <div th:if="${success}" class="alert alert-success">
+                <strong>Éxito:</strong> <span th:text="${success}"></span>
+            </div>
+
+            <!-- Contenedor de reportes -->
+            <div class="reportes-container">
+                <!-- Reporte Individual (Empleado) -->
+                <div class="reporte-card">
+                    <h2><span class="icon">👤</span> Mi Reporte</h2>
+                    <p>Accede a tu reporte personal con información de: quincenas trabajadas, sueldos devengados, horas extras y deducciones aplicadas.</p>
+                    
+                    <form method="POST" action="/reportes/generar">
+                        <div class="info-box">
+                            <strong>Nota:</strong> Solo visualizarás tu información personal
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="fechaInicio1">Fecha Inicio</label>
+                                <input type="date" id="fechaInicio1" name="fechaInicio" required 
+                                       th:value="${#dates.format(fechaInicio, 'yyyy-MM-dd')}">
+                            </div>
+                            <div class="form-group">
+                                <label for="fechaFin1">Fecha Final</label>
+                                <input type="date" id="fechaFin1" name="fechaFin" required 
+                                       th:value="${#dates.format(fechaFin, 'yyyy-MM-dd')}">
+                            </div>
+                        </div>
+
+                        <input type="hidden" name="tipoReporte" value="individual">
+                        <button type="submit" class="btn-generar">Generar Reporte</button>
+                    </form>
+                </div>
+
+                <!-- Reporte General (Admin/Empresa) -->
+                <div class="reporte-card" th:if="${rol == 'ADMIN' || rol == 'SUPER_ADMIN'}">
+                    <h2><span class="icon">🏢</span> Reporte General</h2>
+                    <p>Visualiza un reporte consolidado de todos los empleados de la empresa incluyendo: sueldos devengados, horas extras, deducciones y totales a pagar.</p>
+                    
+                    <form method="POST" action="/reportes/generar">
+                        <div class="info-box">
+                            <strong>Acceso:</strong> Solo administradores de la empresa
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="fechaInicio2">Fecha Inicio</label>
+                                <input type="date" id="fechaInicio2" name="fechaInicio" required 
+                                       th:value="${#dates.format(fechaInicio, 'yyyy-MM-dd')}">
+                            </div>
+                            <div class="form-group">
+                                <label for="fechaFin2">Fecha Final</label>
+                                <input type="date" id="fechaFin2" name="fechaFin" required 
+                                       th:value="${#dates.format(fechaFin, 'yyyy-MM-dd')}">
+                            </div>
+                        </div>
+
+                        <input type="hidden" name="tipoReporte" value="empresa">
+                        <button type="submit" class="btn-generar">Generar Reporte</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Información de ayuda -->
+            <div style="margin-top: 3rem; padding: 1.5rem; background: white; border-radius: 14px; box-shadow: 0 2px 10px rgba(0,0,0,.07);">
+                <h3 style="color: var(--azul); margin-bottom: 1rem;">❓ ¿Cómo funcionan los reportes?</h3>
+                <ul style="list-style: none; color: #6b7280; font-size: .9rem; line-height: 1.8;">
+                    <li>✅ <strong>Mi Reporte:</strong> Disponible para todos los usuarios. Visualiza tu información personal.</li>
+                    <li>✅ <strong>Reporte General:</strong> Disponible para administradores. Visualiza información de todos los empleados.</li>
+                    <li>✅ <strong>Filtro de fechas:</strong> Selecciona el período que deseas consultar.</li>
+                    <li>✅ <strong>Exportar:</strong> Descarga los reportes en formato CSV para análisis adicional.</li>
+                </ul>
+            </div>
+        </main>
+    </div>
+</body>
+</html>

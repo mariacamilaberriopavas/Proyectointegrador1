@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reporte General de Nómina - Empresa</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        :root { --verde: #16A34A; --azul: #1A2E40; --nom: #3b82f6; }
+        body { font-family: 'Poppins', sans-serif; background: #f0f4f8; }
+        
+        nav { background: var(--azul); display: flex; align-items: center; justify-content: space-between; padding: 0 2rem; height: 66px; box-shadow: 0 2px 8px rgba(0,0,0,.3); }
+        .nav-logo { font-size: 1.4rem; font-weight: 800; color: white; text-decoration: none; }
+        .badge-rol { background: rgba(59,130,246,.3); color: #93c5fd; border: 1px solid rgba(59,130,246,.4); font-size: .72rem; font-weight: 700; padding: .2rem .65rem; border-radius: 20px; text-transform: uppercase; }
+        .btn-logout { color: white; background: rgba(255,255,255,.15); border: 1px solid rgba(255,255,255,.3); padding: .4rem 1rem; border-radius: 6px; text-decoration: none; font-size: .85rem; font-weight: 500; }
+        
+        .layout { display: flex; min-height: calc(100vh - 66px); }
+        aside { width: 230px; background: white; box-shadow: 2px 0 8px rgba(0,0,0,.06); padding: 1.5rem 0; flex-shrink: 0; }
+        .sidebar-section { padding: .5rem 1.6rem; font-size: .72rem; font-weight: 700; text-transform: uppercase; color: #9ca3af; letter-spacing: .06em; margin-top: .5rem; }
+        .sidebar-menu { list-style: none; }
+        .sidebar-menu li a { display: flex; align-items: center; gap: .8rem; padding: .75rem 1.6rem; color: #4b5563; text-decoration: none; font-size: .9rem; font-weight: 500; border-left: 3px solid transparent; transition: background .2s; }
+        .sidebar-menu li a:hover, .sidebar-menu li a.active { background: #eff6ff; color: var(--nom); border-left-color: var(--nom); }
+        
+        main { flex: 1; padding: 2rem; overflow-y: auto; }
+        
+        /* Header */
+        .page-header { margin-bottom: 2rem; }
+        .page-header h1 { font-size: 1.8rem; color: var(--azul); margin-bottom: .5rem; }
+        .page-header p { color: #6b7280; }
+        
+        /* Botones de acción */
+        .action-buttons { display: flex; gap: 1rem; margin-bottom: 2rem; flex-wrap: wrap; }
+        .btn { padding: .7rem 1.3rem; border-radius: 8px; text-decoration: none; font-size: .9rem; font-weight: 600; border: none; cursor: pointer; transition: background .2s; }
+        .btn-primary { background: var(--nom); color: white; }
+        .btn-primary:hover { background: #2563eb; }
+        .btn-secondary { background: white; color: var(--azul); border: 1.5px solid #d1d5db; }
+        .btn-secondary:hover { background: #f3f4f6; }
+        
+        /* Tabs */
+        .tabs { display: flex; gap: 1rem; border-bottom: 2px solid #e5e7eb; margin-bottom: 2rem; }
+        .tab-btn { background: none; border: none; padding: .8rem 1.2rem; font-size: .9rem; font-weight: 600; color: #6b7280; cursor: pointer; border-bottom: 3px solid transparent; transition: all .2s; }
+        .tab-btn.active { color: var(--nom); border-bottom-color: var(--nom); }
+        .tab-btn:hover { color: var(--nom); }
+        
+        /* Tabla de reportes */
+        .table-container { background: white; border-radius: 14px; box-shadow: 0 2px 10px rgba(0,0,0,.07); overflow: hidden; }
+        table { width: 100%; border-collapse: collapse; }
+        table thead { background: var(--azul); color: white; }
+        table th { padding: 1rem; text-align: left; font-size: .9rem; font-weight: 700; }
+        table td { padding: .95rem 1rem; border-top: 1px solid #e5e7eb; font-size: .85rem; }
+        table tbody tr:hover { background: #f9fafb; }
+        
+        .monto { font-weight: 600; color: var(--azul); }
+        .monto.total { color: var(--verde); }
+        .monto.deduccion { color: #dc2626; }
+        
+        /* Empty state */
+        .empty-state { text-align: center; padding: 3rem 1rem; color: #9ca3af; }
+        .empty-state h3 { color: var(--azul); margin-bottom: .5rem; }
+        
+        /* Resumen */
+        .resumen-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem; }
+        .card { background: white; border-radius: 12px; padding: 1.5rem; box-shadow: 0 2px 10px rgba(0,0,0,.07); }
+        .card-title { font-size: .8rem; font-weight: 700; color: #6b7280; text-transform: uppercase; margin-bottom: .5rem; }
+        .card-value { font-size: 1.5rem; font-weight: 800; color: var(--azul); }
+        
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        
+        @media (max-width: 768px) {
+            .action-buttons { flex-direction: column; }
+            .btn { width: 100%; }
+            table { font-size: .75rem; }
+            table th, table td { padding: .7rem .5rem; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav>
+        <a href="/" class="nav-logo">Nominet</a>
+        <div style="display: flex; align-items: center; gap: 1.5rem;">
+            <span class="badge-rol" th:text="${rol != null ? rol : 'USUARIO'}"></span>
+            <a href="/logout" class="btn-logout">Cerrar sesión</a>
+        </div>
+    </nav>
+
+    <!-- Layout principal -->
+    <div class="layout">
+        <!-- Sidebar -->
+        <aside>
+            <div class="sidebar-section">Menú</div>
+            <ul class="sidebar-menu">
+                <li><a href="/nomina/dashboard">📊 Dashboard</a></li>
+                <li><a href="/nomina/empleados">👥 Empleados</a></li>
+                <li><a href="/nomina/contratos">📄 Contratos</a></li>
+                <li><a href="/nomina/horas-extras">⏱️ Horas Extras</a></li>
+                <li><a href="/reportes" class="active">📈 Reportes</a></li>
+            </ul>
+        </aside>
+
+        <!-- Contenido principal -->
+        <main>
+            <!-- Header -->
+            <div class="page-header">
+                <h1>📊 Reporte General de Nómina</h1>
+                <p th:text="'Empresa: ' + ${empresa.nombre}"></p>
+                <p th:text="'Período: ' + ${#dates.format(fechaInicio, 'dd/MM/yyyy')} + ' - ' + ${#dates.format(fechaFin, 'dd/MM/yyyy')}"></p>
+            </div>
+
+            <!-- Botones de acción -->
+            <div class="action-buttons">
+                <a href="/reportes" class="btn btn-secondary">← Volver</a>
+                <a th:href="@{/reportes/exportar/empresa(fechaInicio=${#dates.format(fechaInicio, 'yyyy-MM-dd')}, fechaFin=${#dates.format(fechaFin, 'yyyy-MM-dd')})}" 
+                   class="btn btn-primary" th:if="${reportesGenerales != null && reportesGenerales.size() > 0}">
+                   ⬇️ Descargar Reportes CSV
+                </a>
+                <a th:href="@{/reportes/exportar/resumen(fechaInicio=${#dates.format(fechaInicio, 'yyyy-MM-dd')}, fechaFin=${#dates.format(fechaFin, 'yyyy-MM-dd')})}" 
+                   class="btn btn-primary" th:if="${resumen != null}">
+                   ⬇️ Descargar Resumen CSV
+                </a>
+            </div>
+
+            <!-- Resumen Consolidado -->
+            <div class="resumen-cards" th:if="${resumen != null}">
+                <div class="card">
+                    <div class="card-title">Total Salarios</div>
+                    <div class="card-value" th:text="${#numbers.formatCurrency(resumen.totalSalarios)}"></div>
+                </div>
+                <div class="card">
+                    <div class="card-title">Total Horas Extras</div>
+                    <div class="card-value" th:text="${#numbers.formatCurrency(resumen.totalHorasExtras)}"></div>
+                </div>
+                <div class="card">
+                    <div class="card-title">Total Deducciones</div>
+                    <div class="card-value" th:text="${#numbers.formatCurrency(resumen.totalDeducciones)}"></div>
+                </div>
+                <div class="card">
+                    <div class="card-title">Total a Pagar</div>
+                    <div class="card-value" th:text="${#numbers.formatCurrency(resumen.totalAPagar)}"></div>
+                </div>
+                <div class="card">
+                    <div class="card-title">Empleados</div>
+                    <div class="card-value" th:text="${resumen.cantidadEmpleados.intValue()}"></div>
+                </div>
+            </div>
+
+            <!-- Tabla de reportes por empleado -->
+            <div style="margin-top: 2rem;">
+                <h2 style="font-size: 1.1rem; color: var(--azul); margin-bottom: 1rem;">📋 Detalle por Empleado</h2>
+                <div class="table-container">
+                    <table th:if="${reportesGenerales != null && reportesGenerales.size() > 0}">
+                        <thead>
+                            <tr>
+                                <th>Empleado</th>
+                                <th>Cédula</th>
+                                <th>Cargo</th>
+                                <th>Salario Base</th>
+                                <th>Horas Extras</th>
+                                <th>Valor H.E.</th>
+                                <th>Deducciones</th>
+                                <th>Total a Pagar</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="reporte : ${reportesGenerales}">
+                                <td th:text="${reporte.nombre}"></td>
+                                <td th:text="${reporte.cedula}"></td>
+                                <td th:text="${reporte.cargo}"></td>
+                                <td class="monto" th:text="${#numbers.formatCurrency(reporte.salarioBase)}"></td>
+                                <td class="monto" th:text="${reporte.horasExtras} != null ? reporte.horasExtras + ' h' : 'N/A'"></td>
+                                <td class="monto" th:text="${#numbers.formatCurrency(reporte.valorHorasExtras)}"></td>
+                                <td class="monto deduccion" th:text="${#numbers.formatCurrency(reporte.deducciones)}"></td>
+                                <td class="monto total" th:text="${#numbers.formatCurrency(reporte.totalPagar)}"></td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <!-- Empty state -->
+                    <div class="empty-state" th:if="${reportesGenerales == null || reportesGenerales.size() == 0}">
+                        <h3>📭 Sin datos</h3>
+                        <p>No hay reportes disponibles para el período seleccionado</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</body>
+</html>
