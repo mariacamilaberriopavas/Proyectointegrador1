@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Nominet – Reporte Empleado</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        :root { --verde: #16A34A; --azul: #1A2E40; }
+        body { font-family: 'Poppins', sans-serif; background: #f0f4f8; }
+        nav { background: var(--azul); display: flex; align-items: center;
+              justify-content: space-between; padding: 0 2rem; height: 66px; }
+        .nav-logo { font-size: 1.4rem; font-weight: 800; color: white; text-decoration: none; }
+        .btn-logout { color: white; background: rgba(255,255,255,.15); border: 1px solid rgba(255,255,255,.3);
+                      padding: .4rem 1rem; border-radius: 6px; text-decoration: none; font-size: .85rem; }
+        main { padding: 2rem; }
+        h1 { font-size: 1.4rem; font-weight: 700; color: var(--azul); margin-bottom: .5rem; }
+        .sub { color: #6b7280; font-size: .9rem; margin-bottom: 1.5rem; }
+        .btn-volver { display: inline-block; margin-bottom: 1.5rem; padding: .5rem 1.2rem;
+                      background: white; border: 1px solid #d1d5db; border-radius: 8px;
+                      text-decoration: none; color: #374151; font-size: .85rem; font-weight: 500; }
+        table { width: 100%; border-collapse: collapse; background: white;
+                border-radius: 12px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,.07); }
+        th { background: var(--azul); color: white; padding: .85rem 1rem;
+             font-size: .82rem; text-align: left; }
+        td { padding: .8rem 1rem; font-size: .88rem; border-bottom: 1px solid #f3f4f6; }
+        tr:last-child td { border-bottom: none; }
+        tr:hover td { background: #f9fafb; }
+        .empty { text-align: center; color: #6b7280; padding: 2rem; background: white;
+                 border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,.07); }
+        .money { text-align: right; }
+    </style>
+</head>
+<body>
+<nav>
+    <a th:href="@{/nomina/dashboard}" class="nav-logo">Nominet</a>
+    <a th:href="@{/logout}" class="btn-logout">Cerrar sesión</a>
+</nav>
+<main>
+    <a th:href="@{/reportes}" class="btn-volver">← Volver</a>
+    <h1>📄 Reporte por empleado</h1>
+    <p class="sub">Período: <span th:text="${inicio}"></span> al <span th:text="${fin}"></span></p>
+
+    <div th:if="${datos.empty}" class="empty">
+        No hay colillas registradas para este empleado en el período seleccionado.
+    </div>
+
+    <table th:unless="${datos.empty}">
+        <thead>
+            <tr>
+                <th>Nombre</th><th>Cédula</th><th>Cargo</th>
+                <th>Período inicio</th><th>Período fin</th>
+                <th class="money">Salario base</th>
+                <th class="money">Hrs extras</th>
+                <th class="money">Valor H.E.</th>
+                <th class="money">Deducciones</th>
+                <th class="money">Total a pagar</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="fila : ${datos}">
+                <td th:text="${fila.nombre}"></td>
+                <td th:text="${fila.cedula}"></td>
+                <td th:text="${fila.cargo}"></td>
+                <td th:text="${fila.periodoInicio}"></td>
+                <td th:text="${fila.periodoFin}"></td>
+                <td class="money" th:text="${'$' + #numbers.formatDecimal(fila.salarioBase, 1, 'COMMA', 2, 'POINT')}"></td>
+                <td class="money" th:text="${fila.horasExtras}"></td>
+                <td class="money" th:text="${'$' + #numbers.formatDecimal(fila.valorHorasExtras, 1, 'COMMA', 2, 'POINT')}"></td>
+                <td class="money" th:text="${'$' + #numbers.formatDecimal(fila.deducciones, 1, 'COMMA', 2, 'POINT')}"></td>
+                <td class="money" th:text="${'$' + #numbers.formatDecimal(fila.totalPagar, 1, 'COMMA', 2, 'POINT')}"></td>
+            </tr>
+        </tbody>
+    </table>
+</main>
+</body>
+</html>

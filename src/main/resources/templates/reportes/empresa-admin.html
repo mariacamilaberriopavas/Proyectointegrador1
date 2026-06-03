@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Nominet – Reporte de pagos</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        :root { --verde: #16A34A; --azul: #1A2E40; }
+        body { font-family: 'Poppins', sans-serif; background: #f0f4f8; }
+        nav { background: var(--azul); display: flex; align-items: center;
+              justify-content: space-between; padding: 0 2rem; height: 66px; }
+        .nav-logo { font-size: 1.4rem; font-weight: 800; color: white; text-decoration: none; }
+        .btn-logout { color: white; background: rgba(255,255,255,.15); border: 1px solid rgba(255,255,255,.3);
+                      padding: .4rem 1rem; border-radius: 6px; text-decoration: none; font-size: .85rem; }
+        .layout { display: flex; min-height: calc(100vh - 66px); }
+        aside { width: 230px; background: white; box-shadow: 2px 0 8px rgba(0,0,0,.06); padding: 1.5rem 0; flex-shrink: 0; }
+        .sidebar-section { padding: .5rem 1.6rem; font-size: .72rem; font-weight: 700;
+                           text-transform: uppercase; color: #9ca3af; letter-spacing: .06em; margin-top: .8rem; }
+        .sidebar-menu { list-style: none; }
+        .sidebar-menu li a { display: flex; align-items: center; gap: .8rem; padding: .75rem 1.6rem;
+                              color: #4b5563; text-decoration: none; font-size: .9rem; font-weight: 500;
+                              border-left: 3px solid transparent; }
+        .sidebar-menu li a:hover, .sidebar-menu li a.active { background: #f0fdf4; color: var(--verde); border-left-color: var(--verde); }
+        main { flex: 1; padding: 2rem; }
+        h1 { font-size: 1.4rem; font-weight: 700; color: var(--azul); margin-bottom: .5rem; }
+        .sub { color: #6b7280; font-size: .9rem; margin-bottom: 1.5rem; }
+        .filtro { background: white; border-radius: 12px; padding: 1.5rem 2rem;
+                  box-shadow: 0 2px 8px rgba(0,0,0,.07); margin-bottom: 1.5rem; }
+        .filtro h3 { font-size: .95rem; font-weight: 700; color: var(--azul); margin-bottom: 1rem; }
+        .form-row { display: flex; gap: 1rem; align-items: flex-end; flex-wrap: wrap; }
+        .form-group { display: flex; flex-direction: column; gap: .3rem; }
+        label { font-size: .82rem; font-weight: 600; color: #374151; }
+        input[type=date] { padding: .6rem .9rem; border: 1px solid #d1d5db; border-radius: 8px;
+                           font-family: inherit; font-size: .88rem; }
+        .btn { padding: .62rem 1.4rem; background: var(--verde); color: white; border: none;
+               border-radius: 8px; font-weight: 600; cursor: pointer; font-family: inherit; font-size: .88rem; }
+        .btn:hover { background: #15803d; }
+        .btn-csv { display: inline-block; padding: .62rem 1.4rem; background: #1A2E40; color: white;
+                   border-radius: 8px; text-decoration: none; font-size: .88rem; font-weight: 600; }
+        .resumen { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+                   gap: 1rem; margin-bottom: 1.5rem; }
+        .res-card { background: white; border-radius: 10px; padding: 1rem 1.2rem;
+                    box-shadow: 0 2px 6px rgba(0,0,0,.07); text-align: center; }
+        .res-label { font-size: .72rem; color: #6b7280; font-weight: 600; text-transform: uppercase; margin-bottom: .3rem; }
+        .res-valor { font-size: 1.15rem; font-weight: 800; color: var(--azul); }
+        table { width: 100%; border-collapse: collapse; background: white;
+                border-radius: 12px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,.07); }
+        th { background: var(--azul); color: white; padding: .85rem 1rem; font-size: .82rem; text-align: left; }
+        td { padding: .8rem 1rem; font-size: .88rem; border-bottom: 1px solid #f3f4f6; }
+        tr:last-child td { border-bottom: none; }
+        tr:hover td { background: #f9fafb; }
+        .money { text-align: right; }
+        .empty { text-align: center; color: #6b7280; padding: 2rem; background: white;
+                 border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,.07); }
+        .acciones { display: flex; gap: 1rem; margin-bottom: 1.2rem; align-items: center; }
+        footer { background: var(--azul); color: rgba(255,255,255,.6); text-align: center; padding: 1rem; font-size: .8rem; }
+    </style>
+</head>
+<body>
+<nav>
+    <a th:href="@{/dashboard}" class="nav-logo">Nominet</a>
+    <a th:href="@{/logout}" class="btn-logout">Cerrar sesión</a>
+</nav>
+<div class="layout">
+    <aside>
+        <ul class="sidebar-menu">
+            <li><a th:href="@{/dashboard}"><span>🏠</span> Dashboard</a></li>
+        </ul>
+        <div class="sidebar-section">Gestión</div>
+        <ul class="sidebar-menu">
+            <li><a th:href="@{/empleados}"><span>👥</span> Empleados</a></li>
+            <li><a th:href="@{/empleados/nuevo}"><span>➕</span> Nuevo empleado</a></li>
+            <li><a th:href="@{/empresas/editar/__${empresa.idempresa}__}"><span>🏢</span> Mi empresa</a></li>
+        </ul>
+        <div class="sidebar-section">Reportes</div>
+        <ul class="sidebar-menu">
+            <li><a th:href="@{/reportes/empresa-admin}" class="active"><span>📊</span> Reporte de pagos</a></li>
+            <li><a th:href="@{/reportes/horas-extras-admin}"><span>⏱️</span> Horas extras</a></li>
+        </ul>
+    </aside>
+    <main>
+        <h1>📊 Reporte de pagos — <span th:text="${empresa.nombre}"></span></h1>
+        <p class="sub">Filtra por período para ver el resumen de nómina de todos los empleados.</p>
+
+        <div class="filtro">
+            <h3>Seleccionar período</h3>
+            <form th:action="@{/reportes/empresa-admin}" method="get">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Fecha inicio</label>
+                        <input type="date" name="inicio" th:value="${inicio}" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Fecha fin</label>
+                        <input type="date" name="fin" th:value="${fin}" required>
+                    </div>
+                    <button type="submit" class="btn">Ver reporte</button>
+                </div>
+            </form>
+        </div>
+
+        <div th:if="${datos != null}">
+            <div th:if="${datos.empty}" class="empty">
+                No hay colillas registradas en este período.
+            </div>
+
+            <div th:unless="${datos.empty}">
+                <div class="resumen">
+                    <div class="res-card">
+                        <div class="res-label">Empleados</div>
+                        <div class="res-valor" th:text="${resumen.cantidadEmpleados}">0</div>
+                    </div>
+                    <div class="res-card">
+                        <div class="res-label">Total salarios</div>
+                        <div class="res-valor" th:text="${'$' + #numbers.formatDecimal(resumen.totalSalarios, 1, 'COMMA', 0, 'POINT')}">$0</div>
+                    </div>
+                    <div class="res-card">
+                        <div class="res-label">Total horas extras</div>
+                        <div class="res-valor" th:text="${'$' + #numbers.formatDecimal(resumen.totalHorasExtras, 1, 'COMMA', 0, 'POINT')}">$0</div>
+                    </div>
+                    <div class="res-card">
+                        <div class="res-label">Total deducciones</div>
+                        <div class="res-valor" th:text="${'$' + #numbers.formatDecimal(resumen.totalDeducciones, 1, 'COMMA', 0, 'POINT')}">$0</div>
+                    </div>
+                    <div class="res-card">
+                        <div class="res-label">Total a pagar</div>
+                        <div class="res-valor" th:text="${'$' + #numbers.formatDecimal(resumen.totalAPagar, 1, 'COMMA', 0, 'POINT')}">$0</div>
+                    </div>
+                </div>
+
+                <div class="acciones">
+                    <a th:href="@{/reportes/empresa-admin/csv(inicio=${inicio},fin=${fin})}" class="btn-csv">⬇ Descargar CSV</a>
+                </div>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Nombre</th><th>Cédula</th><th>Cargo</th>
+                            <th class="money">Total salario</th>
+                            <th class="money">Horas extras</th>
+                            <th class="money">Deducciones</th>
+                            <th class="money">Total a pagar</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="fila : ${datos}">
+                            <td th:text="${fila.nombre}"></td>
+                            <td th:text="${fila.cedula}"></td>
+                            <td th:text="${fila.cargo}"></td>
+                            <td class="money" th:text="${'$' + #numbers.formatDecimal(fila.totalSalario, 1, 'COMMA', 0, 'POINT')}"></td>
+                            <td class="money" th:text="${'$' + #numbers.formatDecimal(fila.totalHE, 1, 'COMMA', 0, 'POINT')}"></td>
+                            <td class="money" th:text="${'$' + #numbers.formatDecimal(fila.totalDed, 1, 'COMMA', 0, 'POINT')}"></td>
+                            <td class="money" th:text="${'$' + #numbers.formatDecimal(fila.totalPagar, 1, 'COMMA', 0, 'POINT')}"></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+</div>
+<footer>&copy; 2026 Nominet · Sistema de Gestión de Nómina</footer>
+</body>
+</html>

@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Nominet – Horas extras empleados</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        :root { --verde: #16A34A; --azul: #1A2E40; }
+        body { font-family: 'Poppins', sans-serif; background: #f0f4f8; }
+        nav { background: var(--azul); display: flex; align-items: center;
+              justify-content: space-between; padding: 0 2rem; height: 66px; }
+        .nav-logo { font-size: 1.4rem; font-weight: 800; color: white; text-decoration: none; }
+        .btn-logout { color: white; background: rgba(255,255,255,.15); border: 1px solid rgba(255,255,255,.3);
+                      padding: .4rem 1rem; border-radius: 6px; text-decoration: none; font-size: .85rem; }
+        .layout { display: flex; min-height: calc(100vh - 66px); }
+        aside { width: 230px; background: white; box-shadow: 2px 0 8px rgba(0,0,0,.06); padding: 1.5rem 0; flex-shrink: 0; }
+        .sidebar-section { padding: .5rem 1.6rem; font-size: .72rem; font-weight: 700;
+                           text-transform: uppercase; color: #9ca3af; letter-spacing: .06em; margin-top: .8rem; }
+        .sidebar-menu { list-style: none; }
+        .sidebar-menu li a { display: flex; align-items: center; gap: .8rem; padding: .75rem 1.6rem;
+                              color: #4b5563; text-decoration: none; font-size: .9rem; font-weight: 500;
+                              border-left: 3px solid transparent; }
+        .sidebar-menu li a:hover, .sidebar-menu li a.active { background: #f0fdf4; color: var(--verde); border-left-color: var(--verde); }
+        main { flex: 1; padding: 2rem; }
+        h1 { font-size: 1.4rem; font-weight: 700; color: var(--azul); margin-bottom: .5rem; }
+        .sub { color: #6b7280; font-size: .9rem; margin-bottom: 1.5rem; }
+        .empleado-block { background: white; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,.07);
+                          margin-bottom: 1.5rem; overflow: hidden; }
+        .empleado-header { background: var(--azul); color: white; padding: .9rem 1.2rem;
+                           font-size: .95rem; font-weight: 700; }
+        table { width: 100%; border-collapse: collapse; }
+        th { background: #f8fafc; color: #374151; padding: .75rem 1rem; font-size: .8rem;
+             font-weight: 700; text-align: left; border-bottom: 1px solid #e5e7eb; }
+        td { padding: .75rem 1rem; font-size: .88rem; border-bottom: 1px solid #f3f4f6; color: #374151; }
+        tr:last-child td { border-bottom: none; }
+        tr:hover td { background: #f9fafb; }
+        .money { text-align: right; }
+        .empty { text-align: center; color: #6b7280; padding: 2rem; background: white;
+                 border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,.07); }
+        .badge-tipo { display: inline-block; padding: .2rem .6rem; border-radius: 20px;
+                      font-size: .72rem; font-weight: 700; }
+        .badge-diurna { background: #dbeafe; color: #1d4ed8; }
+        .badge-nocturna { background: #ede9fe; color: #6d28d9; }
+        .badge-festiva { background: #fce7f3; color: #be185d; }
+        footer { background: var(--azul); color: rgba(255,255,255,.6); text-align: center; padding: 1rem; font-size: .8rem; }
+    </style>
+</head>
+<body>
+<nav>
+    <a th:href="@{/dashboard}" class="nav-logo">Nominet</a>
+    <a th:href="@{/logout}" class="btn-logout">Cerrar sesión</a>
+</nav>
+<div class="layout">
+    <aside>
+        <ul class="sidebar-menu">
+            <li><a th:href="@{/dashboard}"><span>🏠</span> Dashboard</a></li>
+        </ul>
+        <div class="sidebar-section">Gestión</div>
+        <ul class="sidebar-menu">
+            <li><a th:href="@{/empleados}"><span>👥</span> Empleados</a></li>
+            <li><a th:href="@{/empleados/nuevo}"><span>➕</span> Nuevo empleado</a></li>
+            <li><a th:href="@{/empresas/editar/__${empresa.idempresa}__}"><span>🏢</span> Mi empresa</a></li>
+        </ul>
+        <div class="sidebar-section">Reportes</div>
+        <ul class="sidebar-menu">
+            <li><a th:href="@{/reportes/empresa-admin}"><span>📊</span> Reporte de pagos</a></li>
+            <li><a th:href="@{/reportes/horas-extras-admin}" class="active"><span>⏱️</span> Horas extras</a></li>
+        </ul>
+    </aside>
+    <main>
+        <h1>⏱️ Horas extras por empleado</h1>
+        <p class="sub">Seguimiento de todas las horas extras registradas en la empresa <strong th:text="${empresa.nombre}"></strong>.</p>
+
+        <div th:if="${mapaHE.empty}" class="empty">
+            No hay horas extras registradas para ningún empleado.
+        </div>
+
+        <div th:each="entry : ${mapaHE}">
+            <div class="empleado-block">
+                <div class="empleado-header">👤 <span th:text="${entry.key}"></span></div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Tipo</th>
+                            <th class="money">Cantidad (hrs)</th>
+                            <th class="money">Valor liquidado</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="he : ${entry.value}">
+                            <td th:text="${#temporals.format(he.fecha, 'dd/MM/yyyy')}"></td>
+                            <td>
+                                <span th:if="${he.tipo == 'diurna'}" class="badge-tipo badge-diurna">Diurna</span>
+                                <span th:if="${he.tipo == 'nocturna'}" class="badge-tipo badge-nocturna">Nocturna</span>
+                                <span th:if="${he.tipo == 'festiva'}" class="badge-tipo badge-festiva">Festiva</span>
+                                <span th:if="${he.tipo != 'diurna' and he.tipo != 'nocturna' and he.tipo != 'festiva'}"
+                                      th:text="${he.tipo}"></span>
+                            </td>
+                            <td class="money" th:text="${he.cantidad}"></td>
+                            <td class="money" th:text="${he.valorLiquidado != null ? '$' + #numbers.formatDecimal(he.valorLiquidado, 1, 'COMMA', 0, 'POINT') : '-'}"></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+</div>
+<footer>&copy; 2026 Nominet · Sistema de Gestión de Nómina</footer>
+</body>
+</html>

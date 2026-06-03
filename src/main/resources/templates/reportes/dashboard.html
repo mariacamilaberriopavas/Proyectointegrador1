@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Nominet – Reportes</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        :root { --verde: #16A34A; --azul: #1A2E40; }
+        body { font-family: 'Poppins', sans-serif; background: #f0f4f8; }
+        nav { background: var(--azul); display: flex; align-items: center;
+              justify-content: space-between; padding: 0 2rem; height: 66px; }
+        .nav-logo { font-size: 1.4rem; font-weight: 800; color: white; text-decoration: none; }
+        .btn-logout { color: white; background: rgba(255,255,255,.15); border: 1px solid rgba(255,255,255,.3);
+                      padding: .4rem 1rem; border-radius: 6px; text-decoration: none; font-size: .85rem; }
+        .layout { display: flex; min-height: calc(100vh - 66px); }
+        aside { width: 230px; background: white; box-shadow: 2px 0 8px rgba(0,0,0,.06);
+                padding: 1.5rem 0; flex-shrink: 0; }
+        .sidebar-section { padding: .5rem 1.6rem; font-size: .72rem; font-weight: 700;
+                           text-transform: uppercase; color: #9ca3af; letter-spacing: .06em; margin-top: .5rem; }
+        .sidebar-menu { list-style: none; }
+        .sidebar-menu li a { display: flex; align-items: center; gap: .8rem; padding: .75rem 1.6rem;
+                              color: #4b5563; text-decoration: none; font-size: .9rem; font-weight: 500;
+                              border-left: 3px solid transparent; }
+        .sidebar-menu li a:hover, .sidebar-menu li a.active { background: #eff6ff; color: #3b82f6; border-left-color: #3b82f6; }
+        main { flex: 1; padding: 2rem; }
+        h1 { font-size: 1.5rem; font-weight: 700; color: var(--azul); margin-bottom: 1.5rem; }
+        .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem; }
+        .card { background: white; border-radius: 12px; padding: 2rem;
+                box-shadow: 0 2px 8px rgba(0,0,0,.07); }
+        .card h2 { font-size: 1.05rem; color: var(--azul); margin-bottom: 1.2rem; }
+        label { display: block; font-size: .85rem; font-weight: 600; color: #374151; margin-bottom: .3rem; }
+        select, input[type=date] { width: 100%; padding: .6rem .9rem; border: 1px solid #d1d5db;
+                                    border-radius: 8px; font-family: inherit; font-size: .9rem; margin-bottom: 1rem; }
+        .btn { display: inline-block; padding: .65rem 1.5rem; background: var(--verde);
+               color: white; border: none; border-radius: 8px; font-weight: 600;
+               cursor: pointer; text-decoration: none; font-size: .9rem; font-family: inherit; }
+        .btn:hover { background: #15803d; }
+        .btn-azul { background: #3b82f6; }
+        .btn-azul:hover { background: #2563eb; }
+    </style>
+</head>
+<body>
+<nav>
+    <a th:href="@{/nomina/dashboard}" class="nav-logo">Nominet</a>
+    <a th:href="@{/logout}" class="btn-logout">Cerrar sesión</a>
+</nav>
+<div class="layout">
+    <aside>
+        <div class="sidebar-section">Nómina</div>
+        <ul class="sidebar-menu">
+            <li><a th:href="@{/nomina/dashboard}"><span>🏠</span> Dashboard</a></li>
+            <li><a th:href="@{/nomina/empleados}"><span>👥</span> Empleados</a></li>
+        </ul>
+        <div class="sidebar-section">Reportes</div>
+        <ul class="sidebar-menu">
+            <li><a th:href="@{/reportes}" class="active"><span>📊</span> Generar reporte</a></li>
+        </ul>
+    </aside>
+    <main>
+        <h1>📊 Reportes</h1>
+        <div class="cards">
+
+            <!-- Reporte por empleado -->
+            <div class="card">
+                <h2>👤 Reporte por empleado</h2>
+                <form th:action="@{/reportes/empleado}" method="get">
+                    <label>Empleado</label>
+                    <select name="idEmpleado" required>
+                        <option value="">-- Selecciona --</option>
+                        <option th:each="e : ${empleados}"
+                                th:value="${e.idempleados}"
+                                th:text="${e.nombre}"></option>
+                    </select>
+                    <label>Fecha inicio</label>
+                    <input type="date" name="inicio" required>
+                    <label>Fecha fin</label>
+                    <input type="date" name="fin" required>
+                    <button type="submit" class="btn">Ver reporte</button>
+                </form>
+            </div>
+
+            <!-- Reporte general empresa -->
+            <div class="card">
+                <h2>🏢 Reporte general empresa</h2>
+                <form th:action="@{/reportes/empresa}" method="get">
+                    <label>Fecha inicio</label>
+                    <input type="date" name="inicio" required>
+                    <label>Fecha fin</label>
+                    <input type="date" name="fin" required>
+                    <button type="submit" class="btn btn-azul">Ver reporte</button>
+                </form>
+            </div>
+
+        </div>
+    </main>
+</div>
+</body>
+</html>
